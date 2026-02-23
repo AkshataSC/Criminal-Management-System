@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Criminal Management System - Secure Access</title>
+
+  <!-- Tailwind (CDN) + Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+  <!-- ================= AUTHENTICATION SECTION ================= -->
+  <div id="authSection" class="fixed inset-0 z-50 flex items-center justify-center auth-bg p-4">
+    <div class="w-full max-w-md bg-white rounded-lg shadow-2xl overflow-hidden fade-in relative">
+      <div class="h-2 bg-yellow-500 w-full"></div>
+
+      <!-- Header -->
+      <div class="p-8 text-center bg-slate-50 border-b border-gray-100">
+        <div class="w-20 h-20 bg-slate-900 rounded-full flex items-center justify-center text-yellow-500 text-3xl mx-auto shadow-lg mb-4">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">SECURE ACCESS</h2>
+        <p class="text-xs text-slate-500 uppercase tracking-widest mt-1">Criminal Management System</p>
+      </div>
+
+      <!-- Content -->
+      <div class="p-8">
+
+        <!-- Toggle Tabs -->
+        <div class="flex mb-6 bg-gray-100 rounded p-1">
+          <button id="tabLogin" onclick="switchTab('login')" class="flex-1 py-2 text-sm font-medium rounded shadow-sm bg-white text-slate-800 transition">Operator Login</button>
+          <button id="tabRegister" onclick="switchTab('register')" class="flex-1 py-2 text-sm font-medium rounded text-slate-500 hover:text-slate-700 transition">New User</button>
+        </div>
+
+        <!-- Alert Message -->
+        <div id="authAlert" class="hidden mb-4 p-3 rounded text-sm text-center"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Operator ID / Email</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-gray-400"><i class="fas fa-user-shield"></i></span>
+                <input type="text" id="loginId" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition text-sm" placeholder="Enter ID" required>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2.5 text-gray-400"><i class="fas fa-lock"></i></span>
+                <input type="password" id="loginPass" class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition text-sm" placeholder="••••••••" required>
+              </div>
+            </div>
+
+            <!-- CAPTCHA Section -->
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Security Check</label>
+              <div class="flex items-center space-x-3 mb-2">
+                <div class="bg-gray-100 p-1 rounded border border-gray-300 select-none">
+                  <canvas id="captchaCanvas" width="140" height="40" class="rounded"></canvas>
+                </div>
+                <button type="button" onclick="drawCaptcha()" class="text-gray-500 hover:text-blue-600 transition p-2 rounded hover:bg-gray-100" title="Refresh Captcha">
+                  <i class="fas fa-sync-alt"></i>
+                </button>
+              </div>
+              <input type="text" id="captchaInput" class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm" placeholder="Enter Code Shown Above" required autocomplete="off">
+            </div>
+
+            <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded shadow-lg transition transform hover:-translate-y-0.5 mt-2">
+              ACCESS SYSTEM
+            </button>
+          </div>
+        </form>
+
+        <!-- REGISTER FORM (Hidden by default) -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Full Name</label>
+              <input type="text" id="regName" class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm" placeholder="Officer Name" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Badge Number (User ID)</label>
+              <input type="text" id="regId" class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm" placeholder="e.g. OP-2025" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+              <input type="password" id="regPass" class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm" placeholder="Create Password" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Confirm Password</label>
+              <input type="password" id="regPassConfirm" class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 text-sm" placeholder="Confirm Password" required>
+            </div>
+            <button type="submit" class="w-full bg-green-700 hover:bg-green-600 text-white font-bold py-2.5 rounded shadow-lg transition transform hover:-translate-y-0.5 mt-2">
+              REGISTER OPERATOR
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-gray-50 px-8 py-4 border-t border-gray-100 text-center">
+        <p class="text-xs text-gray-400">© 2025 National Crime Agency. Unauthorized access is a felony.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD SECTION (Initially Hidden) ================= -->
+  <div id="dashboardSection" class="hidden flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-yellow-400 shadow-lg sticky top-0 z-40">
+      <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center text-slate-900 font-bold text-xl shadow-inner">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold tracking-wide uppercase text-yellow-500" style="text-shadow: 1px 1px 2px black;">Criminal Management System Software</h1>
+            <p class="text-xs text-slate-400">Department of Justice & Public Safety</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="hidden md:block text-right">
+            <div class="text-sm font-bold text-white" id="operatorDisplay">Officer Name</div>
+            <div class="text-xs text-slate-400" id="current-date"></div>
+          </div>
+          <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-bold shadow transition">
+            <i class="fas fa-sign-out-alt mr-1"></i> Logout
+          </button>
+        </div>
+      </div>
+      <div class="police-stripe"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6 flex-grow">
+
+      <!-- Hero / Banner Section -->
+      <div class="w-full h-32 bg-gradient-to-r from-slate-800 to-slate-700 rounded-lg mb-6 overflow-hidden relative shadow-md flex items-center justify-center">
+        <div class="absolute inset-0 opacity-20" style="background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');"></div>
+        <div class="flex space-x-12 opacity-80">
+          <i class="fas fa-shield-alt text-8xl text-blue-400"></i>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6">
+
+        <!-- Left: Criminal Information Form -->
+        <div class="glass-panel p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-red-600"></div>
+          <h2 class="text-xl font-bold text-red-700 mb-4 border-b pb-2 flex items-center">
+            <i class="fas fa-user-lock mr-2"></i> File FIR
+          </h2>
+
+          <form id="criminalForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+            <!-- Photo Upload Section -->
+            <div class="md:col-span-2 flex flex-col items-center justify-center mb-2 p-4 bg-gray-50 border border-dashed border-gray-300 rounded-lg">
+              <label class="form-label mb-2">Criminal Photo</label>
+
+              <!-- Updated Photo Container -->
+              <div class="relative w-32 h-32 mb-3 border-2 border-dashed border-gray-400 rounded-lg overflow-hidden bg-white flex items-center justify-center group hover:border-blue-500 transition-colors">
+                <!-- Default "Add Logo" State -->
+                <div id="photoPlaceholder" class="flex flex-col items-center justify-center text-gray-400 group-hover:text-blue-500 transition-colors">
+                  <i class="fas fa-plus-circle text-4xl mb-2"></i>
+                  <span class="text-xs font-semibold">Add Photo</span>
+                </div>
+
+                <!-- Image Preview (Hidden by default) -->
+                <img id="photoPreview" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+
+                <!-- Hover Overlay for changing image -->
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  <i class="fas fa-camera text-white text-2xl"></i>
+                </div>
+              </div>
+
+              <input type="file" id="photoInput" accept="image/*" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" onchange="previewImage(event)">
+            </div>
+
+            <!-- Case ID -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Case ID</label>
+              <input type="text" id="caseId" class="form-input w-full rounded border-gray-300 border px-3 py-2 bg-gray-50 text-sm focus:bg-white" placeholder="Auto-generated" value="1">
+            </div>
+
+            <!-- Criminal No -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Criminal No</label>
+              <input type="text" id="criminalNo" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm" placeholder="e.g. 103">
+            </div>
+
+            <!-- Name -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Criminal Name</label>
+              <input type="text" id="criminalName" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Nickname -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Nickname</label>
+              <input type="text" id="nickName" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Father Name -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Father Name</label>
+              <input type="text" id="fatherName" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Crime Type -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Crime Type</label>
+              <input type="text" id="crimeType" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Dates Row -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Date of Crime</label>
+              <input type="date" id="crimeDate" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm text-gray-600">
+            </div>
+
+            <!-- Address (Full Width) -->
+            <div class="md:col-span-2 flex flex-col">
+              <label class="form-label mb-1">Address</label>
+              <input type="text" id="address" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Age & Occupation -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Age</label>
+              <input type="number" id="age" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Occupation</label>
+              <input type="text" id="occupation" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Birth Mark -->
+            <div class="flex flex-col">
+              <label class="form-label mb-1">Birth Mark</label>
+              <input type="text" id="birthMark" class="form-input w-full rounded border-gray-300 border px-3 py-2 text-sm">
+            </div>
+
+            <!-- Gender & Wanted Status -->
+            <div class="flex flex-col justify-center">
+              <label class="form-label mb-2">Gender</label>
+              <div class="flex space-x-4">
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="radio" name="gender" value="Male" class="form-radio text-blue-600" checked>
+                  <span class="ml-2 text-sm">Male</span>
+                </label>
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="radio" name="gender" value="Female" class="form-radio text-pink-600">
+                  <span class="ml-2 text-sm">Female</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-center">
+              <label class="form-label mb-2">Most Wanted</label>
+              <div class="flex space-x-4">
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="radio" name="wanted" value="Yes" class="form-radio text-red-600">
+                  <span class="ml-2 text-sm font-bold text-red-600">Yes</span>
+                </label>
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="radio" name="wanted" value="No" class="form-radio text-green-600" checked>
+                  <span class="ml-2 text-sm text-green-700">No</span>
+                </label>
+              </div>
+            </div>
+          </form>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 pt-4 border-t border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button onclick="saveRecord()" class="bg-blue-700 hover:bg-blue-800 text-white font-medium py-2 px-4 rounded shadow transition flex items-center justify-center">
+              <i class="fas fa-save mr-2"></i> Record Save
+            </button>
+            <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded shadow transition flex items-center justify-center">
+              <i class="fas fa-edit mr-2"></i> Update
+            </button>
+            <button class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded shadow transition flex items-center justify-center">
+              <i class="fas fa-trash-alt mr-2"></i> Delete
+            </button>
+            <button onclick="clearForm()" class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded shadow transition flex items-center justify-center">
+              <i class="fas fa-eraser mr-2"></i> Clear
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom: Table Section -->
+      <div class="mt-6 glass-panel p-6 relative">
+        <div class="absolute top-0 left-0 w-full h-1 bg-blue-800"></div>
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+          <!-- Search Controls -->
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <span class="text-sm font-bold bg-red-600 text-white px-2 py-1 rounded">Search By:</span>
+            <select id="searchType" class="form-input border-gray-300 rounded text-sm py-1 px-2">
+              <option value="CaseId">Case_id</option>
+              <option value="Name">Name</option>
+              <option value="CrimeNo">CrimeNo</option>
+            </select>
+            <input type="text" id="searchInput" class="form-input border-gray-300 rounded text-sm py-1 px-2 w-32 md:w-48" placeholder="Search...">
+            <button onclick="handleSearch()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-1 px-3 rounded shadow transition">
+              Search
+            </button>
+            <button onclick="resetSearch()" class="bg-blue-800 hover:bg-blue-900 text-white text-sm font-medium py-1 px-3 rounded shadow transition">
+              Show All
+            </button>
+          </div>
+
+          <!-- Agency Title -->
+          <h2 class="text-2xl md:text-3xl font-bold text-red-700 uppercase tracking-widest text-center" style="font-family: 'Georgia', serif;">
+            Criminal Record List 
+          </h2>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-inner">
+          <table class="w-full text-sm text-left text-gray-700">
+            <thead class="text-xs text-white uppercase bg-slate-800">
+              <tr>
+                <th scope="col" class="px-4 py-3">Photo</th>
+                <th scope="col" class="px-4 py-3">CaseId</th>
+                <th scope="col" class="px-4 py-3">CrimeNo</th>
+                <th scope="col" class="px-4 py-3">Name</th>
+                <th scope="col" class="px-4 py-3">NickName</th>
+                <th scope="col" class="px-4 py-3">Crime Date</th>
+                <th scope="col" class="px-4 py-3">Address</th>
+                <th scope="col" class="px-4 py-3">Age</th>
+                <th scope="col" class="px-4 py-3">Occupation</th>
+                <th scope="col" class="px-4 py-3">Crime Type</th>
+                <th scope="col" class="px-4 py-3">Gender</th>
+                <th scope="col" class="px-4 py-3">Wanted</th>
+                <th scope="col" class="px-4 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="crimeTableBody">
+              <!-- Data rows populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-2 text-xs text-gray-500 text-right">
+          Showing <span id="rowCount">0</span> records
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- External JS -->
+  <script src="script.js"></script>
+</body>
+</html>
